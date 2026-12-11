@@ -5,14 +5,27 @@ function add(parent,tag,text,cls){const e=el(tag,text,cls);parent.append(e);retu
 function button(parent,text,fn,cls='secondary'){const b=add(parent,'button',text,cls);b.type='button';b.onclick=fn;return b;}
 function err(parent,msg){parent.replaceChildren(el('p',msg,'error'));}
 function busy(parent,text){parent.replaceChildren(el('p',text,'busy'));}
-function show(tab){document.querySelectorAll('.panel').forEach(p=>p.hidden=p.id!==tab);document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tab)));if(location.hash!==`#${tab}`)history.replaceState(null,'',`#${tab}`);}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
-window.addEventListener('hashchange',()=>show(['discussion','game','meta'].includes(location.hash.slice(1))?location.hash.slice(1):'discussion'));
-show(['discussion','game','meta'].includes(location.hash.slice(1))?location.hash.slice(1):'discussion');
+function show(tab, fragment = tab) {
+  document.querySelectorAll('.panel').forEach(panel => panel.hidden = panel.id !== tab);
+  document.querySelectorAll('[data-tab]').forEach(button => button.setAttribute('aria-selected', String(button.dataset.tab === tab)));
+  if (location.hash !== `#${fragment}`) history.replaceState(null, '', `#${fragment}`);
+}
+function showFromHash() {
+  const fragment = location.hash.slice(1);
+  if (fragment === 'youth-education') {
+    show('discussion', fragment);
+    $(fragment).scrollIntoView();
+    return;
+  }
+  show(['discussion', 'game', 'meta'].includes(fragment) ? fragment : 'discussion');
+}
+document.querySelectorAll('[data-tab]').forEach(button => button.onclick = () => show(button.dataset.tab));
 function inlineMarkdown(p,text){text.split(/(\*\*[^*]+\*\*)/).forEach(t=>{if(t.startsWith('**')&&t.endsWith('**'))p.append(el('strong',t.slice(2,-2)));else p.append(document.createTextNode(t));});}
 function renderArticle(id,source){const a=$(id);let list=null;for(const line of source.split('\n')){if(!line.trim()){list=null;continue;}if(line.startsWith('# '))continue;if(line.startsWith('## ')){add(a,'h2',line.slice(3));continue;}if(line.startsWith('> ')){add(a,'blockquote',line.slice(2));continue;}if(line.startsWith('- ')){if(!list){list=el('ul');a.append(list);}inlineMarkdown(add(list,'li'),line.slice(2));continue;}inlineMarkdown(add(a,'p'),line);}}
 renderArticle('article',window.ARTICLE);
 renderArticle('article-02',window.ARTICLE_02);
+window.addEventListener('hashchange', showFromHash);
+showFromHash();
 // The Pages URL identifies the public repo; a custom deployment may set window.PROJECT_REPO in content.js.
 const guessed=location.hostname.endsWith('.github.io')&&location.pathname.split('/').filter(Boolean)[0]?`${location.hostname.split('.')[0]}/${location.pathname.split('/').filter(Boolean)[0]}`:'';
 const repo=window.PROJECT_REPO||guessed;
