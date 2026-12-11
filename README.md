@@ -35,7 +35,7 @@ python3 server.py
 1. 新建公开仓库，建议 slug `is-language-enough`，将本项目文件上传。
 2. Settings → General → Features → 勾选 Discussions；建立「开放讨论」「已有研究」「实验与实践」分类。公开仓库的已登录 GitHub 用户可以按讨论区权限发帖。社区维护者负责管理。
 3. Settings → Pages → Deploy from a branch → main → `/ (root)`。页面可公开阅读、使用内置实验，并自动识别常规项目 Pages 的讨论区地址。
-4. GitHub Pages 只能托管静态文件，不能运行 DeepSeek 后端。参见 [部署说明](docs/DEPLOY.md)。
+4. 公开网页会自动连接 Cloudflare 上的 DeepSeek 后端。后端尚未启用或达到体验额度时，仍可玩内置示例。参见 [部署说明](docs/DEPLOY.md)。
 
 ## 参与原则
 
