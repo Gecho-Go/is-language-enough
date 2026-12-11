@@ -1,11 +1,14 @@
 # 公共实验后端（Cloudflare Workers）
 
-1. 登录 https://dash.cloudflare.com/ ，Workers & Pages → 创建 Worker → 导入 GitHub 仓库 Gecho-Go/is-language-enough。
-2. Worker 名称 is-language-enough-api；项目根目录 worker；构建命令留空；部署命令 npx wrangler deploy。
-3. 部署后在 Worker Settings → Variables and Secrets 添加 Secret：DEEPSEEK_API_KEY（使用新生成的密钥，勿提交到 Git）。保存并部署。
-4. 访问 Worker 的 /api/status 确认 ready 为 true。把 Worker 的 HTTPS 地址配置到前端 content.js，启用自动连接。
-5. 测试三个实验接口，确认错误处理及限额正常后再公开推广。
+GitHub Pages 提供网页，Cloudflare Worker `language-enough-api` 提供 `/api/status` 和 `/api/experiment`。可以在 Cloudflare 控制台的 Worker 编辑器部署 `index.js`，或在 `worker` 目录用 Wrangler 部署。
 
-默认匿名每个 IP 每个 UTC 日 10 次请求、全站 100 次（每次最多 2500 输出 token）。同一网络的用户共享 IP 额度；不使用身份识别，不能等同于每人限额。全站额度由 Durable Object 事务控制，失败请求也占额度；可调整 DAILY_LIMIT。保存的是每日带密钥哈希的 IP 计数，不保存用户提交的文本，但 DeepSeek 与托管服务可能处理请求。CORS 不是认证；全站限额用于控制滥用风险，不代表账单硬上限。可随时删除密钥或停止 Worker。未成年人应有适当监督，不输入私人信息。
+Worker 绑定 D1 数据库 `language-enough-quota`，变量名为 `QUOTA`。在新数据库的 D1 Console 执行：
 
-本文件夹代码未经过真实部署和 API 测试。Cloudflare Free 方案和大陆可访问性以实际测试为准。
+```sql
+CREATE TABLE IF NOT EXISTS api_calls (id INTEGER PRIMARY KEY, day TEXT NOT NULL, caller TEXT NOT NULL);
+CREATE INDEX IF NOT EXISTS api_calls_day_caller ON api_calls(day, caller);
+```
+
+在 Worker 的 Settings → Variables and secrets 添加 `DEEPSEEK_API_KEY`，类型选 Secret。访客打开 GitHub Pages 后会自动连接；`content.js` 只保存公开的 Worker 网址。没有可用的 API 时，原有内置示例仍可使用。
+
+按北京时间计，单 IP 每日 6 次、全站每日 60 次、每月 600 次。每次最多生成 2,500 个 token，模型默认使用 `deepseek-flash` 的非思考模式。请求发出前占用额度，模型请求失败也计数。D1 只保存日期和按天加密散列的 IP 标记，不保存输入词语或答题内容。换月后第一次成功分配额度时会清理上月记录；同 IP 的访客共享额度。
