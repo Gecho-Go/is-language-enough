@@ -5,7 +5,7 @@ const prompts = {
 };
 const origin = "https://gecho-go.github.io";
 const chinaDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Shanghai" });
-const limits = { daily: 60, monthly: 600, caller: 6 };
+const limits = { daily: 200, monthly: 1000, caller: 20 };
 const reply=(body,status=200)=>new Response(JSON.stringify(body),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","Access-Control-Allow-Origin":origin,"Vary":"Origin","X-Content-Type-Options":"nosniff"}});
 const str=(s,n)=>typeof s==="string"&&s.trim().length>0&&s.length<=n;
 function sanitize(mode,d){
