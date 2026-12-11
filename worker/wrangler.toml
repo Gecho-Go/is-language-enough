@@ -1,0 +1,16 @@
+name = "is-language-enough-api"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+DAILY_LIMIT = "100"
+DEEPSEEK_MODEL = "deepseek-flash"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "DailyQuota"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["DailyQuota"]
